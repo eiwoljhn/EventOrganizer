@@ -10,7 +10,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -28,7 +27,7 @@ public class OrganizerEventsFragment extends Fragment {
     private String organizerID;
     private RecyclerView recyclerView;
     private OrganizerShowEventsAdapter adapter;
-    private List<Event> eventList;
+    private List<OrganizerShowEvents> organizerShowEventsList;
     private FirebaseFirestore db;
 
     // TODO: Rename parameter arguments, choose names that match
@@ -83,8 +82,8 @@ public class OrganizerEventsFragment extends Fragment {
         db = FirebaseFirestore.getInstance();
 
         // Set up RecyclerView
-        eventList = new ArrayList<>();
-        adapter = new OrganizerShowEventsAdapter(eventList);
+        organizerShowEventsList = new ArrayList<>();
+        adapter = new OrganizerShowEventsAdapter(organizerShowEventsList);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
 
@@ -101,9 +100,9 @@ public class OrganizerEventsFragment extends Fragment {
 
         eventsRef.whereEqualTo("organizerID", organizerID).get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    eventList.clear();
+                    organizerShowEventsList.clear();
                     for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        Event event = new Event(
+                        OrganizerShowEvents organizerShowEvents = new OrganizerShowEvents(
                                 document.getString("eventName"),
                                 document.getString("eventDescription"),
                                 document.getString("eventVenue"),
@@ -111,7 +110,7 @@ public class OrganizerEventsFragment extends Fragment {
                                 document.getString("eventTime"),
                                 document.getId() // Using document ID as eventID
                         );
-                        eventList.add(event);
+                        organizerShowEventsList.add(organizerShowEvents);
                     }
                     adapter.notifyDataSetChanged();
                 })

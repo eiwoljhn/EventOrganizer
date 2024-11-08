@@ -12,11 +12,11 @@ import java.util.List;
 
 public class OrganizerShowEventsAdapter extends RecyclerView.Adapter<OrganizerShowEventsAdapter.ViewHolder> {
 
-    private List<Event> eventList;
+    private List<OrganizerShowEvents> organizerShowEventsList;
 
     // Constructor
-    public OrganizerShowEventsAdapter(List<Event> eventList) {
-        this.eventList = eventList;
+    public OrganizerShowEventsAdapter(List<OrganizerShowEvents> organizerShowEventsList) {
+        this.organizerShowEventsList = organizerShowEventsList;
     }
 
     @NonNull
@@ -28,19 +28,19 @@ public class OrganizerShowEventsAdapter extends RecyclerView.Adapter<OrganizerSh
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Event event = eventList.get(position);
+        OrganizerShowEvents organizerShowEvents = organizerShowEventsList.get(position);
 
-        holder.eventName.setText(event.getEventName());
-        holder.eventDescription.setText(event.getEventDescription());
-        holder.eventVenue.setText(event.getEventVenue());
-        holder.eventDate.setText(event.getEventDate());
-        holder.eventTime.setText(event.getEventTime());
-        holder.eventID.setText(event.getEventID());
+        holder.eventName.setText(organizerShowEvents.getEventName());
+        holder.eventDescription.setText(organizerShowEvents.getEventDescription());
+        holder.eventVenue.setText(organizerShowEvents.getEventVenue());
+        holder.eventDate.setText(organizerShowEvents.getEventDate());
+        holder.eventTime.setText(organizerShowEvents.getEventTime());
+        holder.eventID.setText(organizerShowEvents.getEventID());
     }
 
     @Override
     public int getItemCount() {
-        return eventList.size();
+        return organizerShowEventsList.size();
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

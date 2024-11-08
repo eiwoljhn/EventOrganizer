@@ -1,6 +1,6 @@
 package com.example.eventorganizer;
 
-public class Event {
+public class OrganizerShowEvents {
     private String eventName;
     private String eventDescription;
     private String eventVenue;
@@ -9,10 +9,10 @@ public class Event {
     private String eventID;
 
     // Empty constructor required for Firestore
-    public Event() {}
+    public OrganizerShowEvents() {}
 
     // Constructor
-    public Event(String eventName, String eventDescription, String eventVenue, String eventDate, String eventTime, String eventID) {
+    public OrganizerShowEvents(String eventName, String eventDescription, String eventVenue, String eventDate, String eventTime, String eventID) {
         this.eventName = eventName;
         this.eventDescription = eventDescription;
         this.eventVenue = eventVenue;
