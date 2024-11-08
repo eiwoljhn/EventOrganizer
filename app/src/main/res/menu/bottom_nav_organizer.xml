@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:title="Home"
+        android:id="@+id/OrganizerHomeID"
+        android:icon="@drawable/ic_home"/>
+
+    <item android:title="Events"
+        android:id="@+id/OrganizerEventsID"
+        android:icon="@drawable/ic_event_near"/>
+
+    <item android:title="Profile"
+        android:id="@+id/OrganizerProfileID"
+        android:icon="@drawable/ic_user_acc"/>
+</menu>

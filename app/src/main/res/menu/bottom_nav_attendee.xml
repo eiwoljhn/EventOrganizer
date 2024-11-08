@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:title="Home"
+        android:id="@+id/AttendeeHomeID"
+        android:icon="@drawable/ic_home"/>
+    <item android:title="QR Code"
+        android:id="@+id/AttendeeQrID"
+        android:icon="@drawable/ic_qrcode"/>
+    <item android:title="Attended"
+        android:id="@+id/AttendeeAttendedID"
+        android:icon="@drawable/ic_attended_event"/>
+    <item android:title="Profile"
+        android:id="@+id/AttendeeProfileID"
+        android:icon="@drawable/ic_user_acc"/>
+</menu>

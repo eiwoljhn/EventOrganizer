@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/primaryBrandColor</item>
+        <item name="colorPrimaryVariant">@color/primaryVariantBrandColor</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/secondaryBrandColor</item>
+        <item name="colorSecondaryVariant">@color/secondaryVariantBrandColor</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">#088A14</item>
+        <item name="android:windowLightStatusBar">false</item> <!-- Sets status bar text to light color for dark background -->
+        <!-- Customize your theme here. -->
+        <item name="android:windowBackground">@color/aliceBlue</item>
+    </style>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "562567278224",
+    "project_id": "event-organizer-iewoljhn",
+    "storage_bucket": "event-organizer-iewoljhn.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:562567278224:android:71dfcef7cebb3de5d3f215",
+        "android_client_info": {
+          "package_name": "com.example.eventorganizer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCJhxAElb3obSssiZHCR83j6-C0DOfP9Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
