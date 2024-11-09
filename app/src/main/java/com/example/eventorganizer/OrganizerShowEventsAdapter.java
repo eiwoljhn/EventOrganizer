@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -36,6 +37,21 @@ public class OrganizerShowEventsAdapter extends RecyclerView.Adapter<OrganizerSh
         holder.eventDate.setText(organizerShowEvents.getEventDate());
         holder.eventTime.setText(organizerShowEvents.getEventTime());
         holder.eventID.setText(organizerShowEvents.getEventID());
+
+        // Set OnClickListener for the CardView
+        holder.itemView.setOnClickListener(view -> {
+            // Get the event ID from the TextView
+            String eventID = organizerShowEvents.getEventID();
+
+            // Store the event ID using SharedPreferences
+            EventManager eventManager = new EventManager(view.getContext());
+            eventManager.saveEventID(eventID);
+
+            // Call the eventClick() method in OrganizerLandingPage
+            if (view.getContext() instanceof OrganizerLandingPage) {
+                ((OrganizerLandingPage) view.getContext()).eventClick();
+            }
+        });
     }
 
     @Override

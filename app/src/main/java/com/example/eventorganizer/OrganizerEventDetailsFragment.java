@@ -7,6 +7,12 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -14,6 +20,11 @@ import android.view.ViewGroup;
  * create an instance of this fragment.
  */
 public class OrganizerEventDetailsFragment extends Fragment {
+
+    TextView eventNameDetailsTxt, eventDescriptionDetailsTxt, eventVenueDetailsTxt, eventDateDetailsTxt, eventTimeDetailsTxt, eventidDetailsTxt;
+    String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
+    Button editEventBtn, deleteEventBtn, eventAttScanBtn;
+    FirebaseFirestore fStore;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -58,7 +69,89 @@ public class OrganizerEventDetailsFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_organizer_event_details, container, false);
+
+        fStore = FirebaseFirestore.getInstance();
+
+        EventManager eventManager = new EventManager(getContext());
+        eventID = eventManager.getEventID();
+
+        eventNameDetailsTxt = view.findViewById(R.id.eventNameDetailsID);
+        eventDescriptionDetailsTxt = view.findViewById(R.id.eventDescriptionDetailsID);
+        eventVenueDetailsTxt = view.findViewById(R.id.eventVenueDetailsID);
+        eventDateDetailsTxt = view.findViewById(R.id.eventDateDetailsID);
+        eventTimeDetailsTxt = view.findViewById(R.id.eventTimeDetailsID);
+        eventidDetailsTxt = view.findViewById(R.id.eventIdDetailsID);
+
+        eventidDetailsTxt.setText(eventID);
+
+        setEventDetails();
+
+        editEventBtn = view.findViewById(R.id.editEventBtn);
+        editEventBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                editEvent();
+            }
+        });
+
+        deleteEventBtn = view.findViewById(R.id.deleteEventBtn);
+        deleteEventBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                deleteEvent();
+            }
+        });
+
+        eventAttScanBtn = view.findViewById(R.id.eventAttScanBtn);
+        eventAttScanBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                attendanceScan();
+            }
+        });
+
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_organizer_event_details, container, false);
+        return view;
+    }
+
+    public void setEventDetails(){
+        fStore.collection("events").document(eventID)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        DocumentSnapshot document = task.getResult();
+                        if (document.exists()) {
+                            // Retrieve the field values
+                            eventName = document.getString("eventName");
+                            eventDescription = document.getString("eventDescription");
+                            eventVenue = document.getString("eventVenue");
+                            eventDate = document.getString("eventDate");
+                            eventTime = document.getString("eventTime");
+
+                            eventNameDetailsTxt.setText(eventName);
+                            eventDescriptionDetailsTxt.setText(eventDescription);
+                            eventVenueDetailsTxt.setText(eventVenue);
+                            eventDateDetailsTxt.setText(eventDate);
+                            eventTimeDetailsTxt.setText(eventTime);
+                        } else {
+                            Toast.makeText(getContext(), "No such document with ID: " + eventID, Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(getContext(), "Failed to get document: " + task.getException(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    public void editEvent(){
+        Toast.makeText(getContext(), eventName, Toast.LENGTH_SHORT).show();
+    }
+
+    public void deleteEvent(){
+        return;
+    }
+
+    public void attendanceScan(){
+        return;
     }
 }

@@ -75,6 +75,11 @@ public class OrganizerLandingPage extends AppCompatActivity {
             OrganizerBottomNavigationView.setSelectedItemId(R.id.OrganizerHomeID);
         } else if (currentFragment instanceof OrganizerAddEventFragment) {
             replaceFragment(new OrganizerEventsFragment());
+        } else if (currentFragment instanceof OrganizerEventDetailsFragment) {
+            EventManager eventManager = new EventManager(this);
+            eventManager.clearEventID();
+
+            replaceFragment(new OrganizerEventsFragment());
         } else {
             // Check if back was pressed twice within 2 seconds
             if (backPressedTime + 2000 > System.currentTimeMillis()) {
@@ -98,5 +103,9 @@ public class OrganizerLandingPage extends AppCompatActivity {
 
     public void addEventResult(){
         replaceFragment(new OrganizerEventsFragment());
+    }
+
+    public void eventClick(){
+        replaceFragment(new OrganizerEventDetailsFragment());
     }
 }
