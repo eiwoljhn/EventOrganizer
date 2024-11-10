@@ -15,11 +15,15 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.journeyapps.barcodescanner.CaptureActivity;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -167,17 +171,81 @@ public class OrganizerEventDetailsFragment extends Fragment {
         barLauncher.launch(options);
     }
 
-    ActivityResultLauncher<ScanOptions> barLauncher = registerForActivityResult(new ScanContract(), result->{
-        if(result.getContents() != null){
-            AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-            builder.setTitle("Result");
-            builder.setMessage(result.getContents());
-            builder.setPositiveButton("Ok", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialogInterface, int i) {
-                    dialogInterface.dismiss();
-                }
-            }).show();
-        }
+    ActivityResultLauncher<ScanOptions> barLauncher = registerForActivityResult(new ScanContract(), result -> {
+        // Guard clause for null scan result
+        if (result.getContents() == null) return;
+
+        String scannedID = result.getContents();
+
+        // Fetch the user document using the scanned ID
+        fStore.collection("users").document(scannedID).get().addOnCompleteListener(task -> {
+            // Guard clause for failed Firestore request
+            if (!task.isSuccessful()) {
+                Toast.makeText(getContext(), "Error fetching user data: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            DocumentSnapshot document = task.getResult();
+
+            // Guard clause for user not found
+            if (!document.exists()) {
+                new AlertDialog.Builder(getContext())
+                        .setTitle("User Not Found")
+                        .setMessage("No user found.")
+                        .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                        .show();
+                return;
+            }
+
+            // Get user details
+            String name = document.getString("userName");
+            String email = document.getString("userEmail");
+
+            // Create attendance map
+            Map<String, Object> attendance = new HashMap<>();
+            attendance.put("eventID", eventID);
+            attendance.put("participantID", scannedID);
+
+            // Check if attendance record already exists
+            fStore.collection("attendance")
+                    .whereEqualTo("eventID", eventID)
+                    .whereEqualTo("participantID", scannedID)
+                    .get()
+                    .addOnCompleteListener(queryTask -> {
+                        // Guard clause for failed attendance query
+                        if (!queryTask.isSuccessful()) {
+                            Toast.makeText(getContext(), "Error checking existing attendance: " + queryTask.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        // Guard clause for existing attendance record
+                        if (!queryTask.getResult().isEmpty()) {
+                            new AlertDialog.Builder(getContext())
+                                    .setTitle("Duplicate Attendance")
+                                    .setMessage("This user has already been marked for attendance for this event:\n\n" + name + "\n" + email)
+                                    .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                                    .show();
+                            return;
+                        }
+
+                        // Add new attendance record
+                        fStore.collection("attendance").add(attendance)
+                                .addOnSuccessListener(documentReference -> {
+                                    new AlertDialog.Builder(getContext())
+                                            .setTitle("Saved User Details")
+                                            .setMessage("Participant\n\n\t" + name + "\n\t" + email + "\n\nHas been saved for attendance.")
+                                            .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                                            .show();
+                                })
+                                .addOnFailureListener(e -> {
+                                    new AlertDialog.Builder(getContext())
+                                            .setTitle("User Details")
+                                            .setMessage("Error saving attendance of:\n\n" + name + "\n" + email)
+                                            .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                                            .show();
+                                });
+                    });
+        });
     });
+
 }
