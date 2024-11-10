@@ -6,7 +6,7 @@
 
     <item android:title="Events"
         android:id="@+id/OrganizerEventsID"
-        android:icon="@drawable/ic_event_near"/>
+        android:icon="@drawable/ic_events"/>
 
     <item android:title="Profile"
         android:id="@+id/OrganizerProfileID"
