@@ -1,12 +1,12 @@
 package com.example.eventorganizer;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 
-import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,14 +15,14 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.journeyapps.barcodescanner.CaptureActivity;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,10 +32,14 @@ import java.util.Map;
  */
 public class OrganizerEventDetailsFragment extends Fragment {
 
-    TextView eventNameDetailsTxt, eventDescriptionDetailsTxt, eventVenueDetailsTxt, eventDateDetailsTxt, eventTimeDetailsTxt, eventidDetailsTxt;
+    TextView eventNameDetailsTxt, eventDescriptionDetailsTxt, eventVenueDetailsTxt,
+            eventDateDetailsTxt, eventTimeDetailsTxt, eventidDetailsTxt, totalAttEvDetTxt;
     String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
     Button editEventBtn, deleteEventBtn, eventAttScanBtn;
     FirebaseFirestore fStore;
+    RecyclerView attendeesRecyclerView;
+    OrganizerShowAttendeesAdapter attendeesAdapter;
+    List<OrganizerEventAttendee> organizerEventAttendeeList;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -94,9 +98,19 @@ public class OrganizerEventDetailsFragment extends Fragment {
         eventTimeDetailsTxt = view.findViewById(R.id.eventTimeDetailsID);
         eventidDetailsTxt = view.findViewById(R.id.eventIdDetailsID);
 
+        totalAttEvDetTxt = view.findViewById(R.id.totalAttendeesEvDetID);
+
         eventidDetailsTxt.setText(eventID);
 
         setEventDetails();
+
+        attendeesRecyclerView = view.findViewById(R.id.attendeesRecyclerView);
+        attendeesRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        organizerEventAttendeeList = new ArrayList<>();
+        attendeesAdapter = new OrganizerShowAttendeesAdapter(organizerEventAttendeeList);
+        attendeesRecyclerView.setAdapter(attendeesAdapter);
+
+        fetchAttendees();
 
         editEventBtn = view.findViewById(R.id.editEventBtn);
         editEventBtn.setOnClickListener(new View.OnClickListener() {
@@ -152,6 +166,39 @@ public class OrganizerEventDetailsFragment extends Fragment {
                         Toast.makeText(getContext(), "Failed to get document: " + task.getException(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private void fetchAttendees() {
+        fStore.collection("attendance")
+                .whereEqualTo("eventID", eventID)
+                .get()
+                .addOnSuccessListener(attendanceSnapshot -> {
+                    if (!attendanceSnapshot.isEmpty()) {
+                        for (DocumentSnapshot doc : attendanceSnapshot.getDocuments()) {
+                            String participantID = doc.getString("participantID");
+                            fetchParticipantDetails(participantID);
+                        }
+                    } else {
+                        Toast.makeText(getContext(), "No attendees found.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to fetch attendees.", Toast.LENGTH_SHORT).show());
+    }
+
+    private void fetchParticipantDetails(String participantID) {
+        fStore.collection("users")
+                .document(participantID)
+                .get()
+                .addOnSuccessListener(userSnapshot -> {
+                    if (userSnapshot.exists()) {
+                        String name = userSnapshot.getString("userName");
+                        String email = userSnapshot.getString("userEmail");
+                        organizerEventAttendeeList.add(new OrganizerEventAttendee(name, email));
+                        attendeesAdapter.notifyDataSetChanged();
+                        totalAttEvDetTxt.setText(String.valueOf(organizerEventAttendeeList.size()));
+                    }
+                })
+                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to fetch participant details.", Toast.LENGTH_SHORT).show());
     }
 
     public void editEvent(){

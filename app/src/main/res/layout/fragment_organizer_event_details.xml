@@ -215,6 +215,7 @@
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/attendeesRecyclerView"
                         android:layout_width="0dp"
                         android:layout_height="600dp"
                         android:layout_marginStart="8dp"
