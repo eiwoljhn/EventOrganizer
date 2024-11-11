@@ -1,12 +1,22 @@
 package com.example.eventorganizer;
 
+import android.content.Context;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
+
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -14,6 +24,13 @@ import android.view.ViewGroup;
  * create an instance of this fragment.
  */
 public class AttendeeEventsAttendedFragment extends Fragment {
+
+    TextView totalEventsAttendedIDTxt;
+    String userID;
+    FirebaseFirestore fStore;
+    RecyclerView recyclerView;
+    AttendeeEventsAdapter adapter;
+    List<String> eventIDs = new ArrayList<>();
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -58,7 +75,50 @@ public class AttendeeEventsAttendedFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_attendee_events_attended, container, false);
+        Context context = getContext();
+        fStore = FirebaseFirestore.getInstance();
+
+        SessionManager sessionManager = new SessionManager(context);
+        userID = sessionManager.getUserID();
+
+        recyclerView = view.findViewById(R.id.attendeeEventsAttendedRecViewID);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        totalEventsAttendedIDTxt = view.findViewById(R.id.totalEventsAttendedID);
+
+        fetchEventsAttended();
+
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_attendee_events_attended, container, false);
+        return view;
     }
+
+    public void fetchEventsAttended(){
+        // Fetch events the user attended
+        fStore.collection("attendance")
+                .whereEqualTo("participantID", userID)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (!queryDocumentSnapshots.isEmpty()) {
+                        // Loop through the query result and add event IDs to the list
+                        for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
+                            String eventID = document.getString("eventID");
+                            eventIDs.add(eventID);
+                        }
+
+                        // Set the total number of events attended
+                        int totalEventsAttended = eventIDs.size();
+                        totalEventsAttendedIDTxt.setText("" + totalEventsAttended);
+
+                        // Set the adapter for the RecyclerView to display the events
+                        adapter = new AttendeeEventsAdapter(getContext(), eventIDs, userID);
+                        recyclerView.setAdapter(adapter);
+                    } else {
+                        // Handle case when no events are attended
+                        totalEventsAttendedIDTxt.setText("0");
+                    }
+                });
+    }
+
+
 }
