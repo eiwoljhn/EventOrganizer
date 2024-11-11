@@ -10,6 +10,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
+
 /**
  * A simple {@link Fragment} subclass.
  * Use the {@link OrganizerHomeFragment#newInstance} factory method to
@@ -17,8 +22,9 @@ import android.widget.TextView;
  */
 public class OrganizerHomeFragment extends Fragment {
 
-    TextView nameTxt;
-    String name;
+    FirebaseFirestore fStore;
+    TextView nameTxt, totalEventsIDTxt, totalAttendeesHomeIDTxt;
+    String name, organizerID;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -64,18 +70,60 @@ public class OrganizerHomeFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_organizer_home, container, false);
+        Context context = getActivity();
+        fStore = FirebaseFirestore.getInstance();
 
         nameTxt = view.findViewById(R.id.organizerNameID);
-
-        Context context = getActivity();
+        totalEventsIDTxt = view.findViewById(R.id.totalEventsID);
+        totalAttendeesHomeIDTxt = view.findViewById(R.id.totalAttendeesHomeID);
 
         SessionManager sessionManager = new SessionManager(context);
         name = sessionManager.getUserName();
+        organizerID = sessionManager.getUserID();
 
         nameTxt.setText(name);
 
+        countTotalEventsAndAttendees(organizerID);
 
         // Inflate the layout for this fragment
         return view;
     }
+
+    private void countTotalEventsAndAttendees(String organizerID) {
+        CollectionReference eventsRef = fStore.collection("events");
+
+        // Query events created by the organizer
+        eventsRef.whereEqualTo("organizerID", organizerID).get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        QuerySnapshot eventSnapshot = task.getResult();
+                        int totalEvents = eventSnapshot.size();  // Count of events
+                        final int[] totalAttendees = {0};
+
+                        // Loop through each event to count attendees
+                        for (DocumentSnapshot eventDoc : eventSnapshot) {
+                            String eventID = eventDoc.getId();
+                            CollectionReference attendanceRef = fStore.collection("attendance");
+
+                            // Query attendance for the current event
+                            attendanceRef.whereEqualTo("eventID", eventID).get()
+                                    .addOnCompleteListener(attendanceTask -> {
+                                        if (attendanceTask.isSuccessful()) {
+                                            QuerySnapshot attendanceSnapshot = attendanceTask.getResult();
+                                            totalAttendees[0] += attendanceSnapshot.size(); // Add number of attendees for this event
+
+                                            // Update the TextViews with the final counts
+                                            totalEventsIDTxt.setText(String.valueOf(totalEvents));
+                                            totalAttendeesHomeIDTxt.setText(String.valueOf(totalAttendees[0]));
+                                        } else {
+                                            totalAttendeesHomeIDTxt.setText("0");
+                                        }
+                                    });
+                        }
+                    } else {
+                        totalEventsIDTxt.setText("0");
+                    }
+                });
+    }
+
 }
