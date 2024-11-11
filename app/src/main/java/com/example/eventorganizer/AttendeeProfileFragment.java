@@ -1,8 +1,10 @@
 package com.example.eventorganizer;
 
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.app.AlertDialog;
 
 import androidx.fragment.app.Fragment;
 
@@ -69,13 +71,12 @@ public class AttendeeProfileFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_attendee_profile, container, false);
+        Context context = getActivity();
 
         nameTxt = view.findViewById(R.id.nameID);
         emailTxt = view.findViewById(R.id.emailID);
         dateCreatedTxt = view.findViewById(R.id.dateCreatedID);
         dateUpdatedTxt = view.findViewById(R.id.dateUpdatedID);
-
-        Context context = getActivity();
 
         SessionManager sessionManager = new SessionManager(context);
         name = sessionManager.getUserName();
@@ -92,12 +93,7 @@ public class AttendeeProfileFragment extends Fragment {
         logOutBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                SessionManager sessionManager = new SessionManager(getActivity());
-                sessionManager.logout();
-
-                FirebaseAuth.getInstance().signOut();
-                Intent intent = new Intent(getActivity(), MainActivity.class);
-                startActivity(intent);
+                logOutConfirmation();
             }
         });
 
@@ -105,4 +101,35 @@ public class AttendeeProfileFragment extends Fragment {
         return view;
 
     }
+
+    private void logOutConfirmation(){
+        // Create an AlertDialog to confirm log out
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Log Out")
+                .setMessage("Are you sure you want to log out?")
+                .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        logOut();
+                    }
+                })
+                .setNegativeButton("No", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                    }
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void logOut(){
+        SessionManager sessionManager = new SessionManager(getActivity());
+        sessionManager.logout();
+
+        FirebaseAuth.getInstance().signOut();
+        Intent intent = new Intent(getActivity(), MainActivity.class);
+        startActivity(intent);
+    }
+
 }

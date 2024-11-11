@@ -1,6 +1,8 @@
 package com.example.eventorganizer;
 
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -92,14 +94,41 @@ public class OrganizerProfileFragment extends Fragment {
         logOutBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                sessionManager.logout();
-
-                FirebaseAuth.getInstance().signOut();
-                startActivity(new Intent(context, MainActivity.class));
+                logOutConfirmation();
             }
         });
 
         // Inflate the layout for this fragment
         return view;
+    }
+
+    private void logOutConfirmation(){
+        // Create an AlertDialog to confirm log out
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Log Out")
+                .setMessage("Are you sure you want to log out?")
+                .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        logOut();
+                    }
+                })
+                .setNegativeButton("No", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                    }
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void logOut(){
+        SessionManager sessionManager = new SessionManager(getActivity());
+        sessionManager.logout();
+
+        FirebaseAuth.getInstance().signOut();
+        Intent intent = new Intent(getActivity(), MainActivity.class);
+        startActivity(intent);
     }
 }

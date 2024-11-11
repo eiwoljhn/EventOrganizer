@@ -178,8 +178,6 @@ public class OrganizerEventDetailsFragment extends Fragment {
                             String participantID = doc.getString("participantID");
                             fetchParticipantDetails(participantID);
                         }
-                    } else {
-                        Toast.makeText(getContext(), "No attendees found.", Toast.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to fetch attendees.", Toast.LENGTH_SHORT).show());
@@ -271,6 +269,7 @@ public class OrganizerEventDetailsFragment extends Fragment {
                                     .setTitle("Duplicate Attendance")
                                     .setMessage("This user has already been marked for attendance for this event:\n\n" + name + "\n" + email)
                                     .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                                    .setCancelable(false)
                                     .show();
                             return;
                         }
@@ -282,13 +281,17 @@ public class OrganizerEventDetailsFragment extends Fragment {
                                             .setTitle("Saved User Details")
                                             .setMessage("Participant\n\n\t" + name + "\n\t" + email + "\n\nHas been saved for attendance.")
                                             .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                                            .setCancelable(false)
                                             .show();
+
+                                    fetchAttendees();
                                 })
                                 .addOnFailureListener(e -> {
                                     new AlertDialog.Builder(getContext())
                                             .setTitle("User Details")
                                             .setMessage("Error saving attendance of:\n\n" + name + "\n" + email)
                                             .setPositiveButton("Ok", (dialogInterface, i) -> dialogInterface.dismiss())
+                                            .setCancelable(false)
                                             .show();
                                 });
                     });
