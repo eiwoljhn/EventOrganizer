@@ -28,11 +28,9 @@
 
         <androidx.cardview.widget.CardView
             android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="24dp"
             android:layout_marginEnd="16dp"
-            android:layout_marginBottom="32dp"
             app:cardCornerRadius="18dp"
             app:cardElevation="15dp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -45,38 +43,11 @@
                 android:layout_height="match_parent"
                 android:padding="15dp">
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/userPhotoID"
-                    style="@style/roundedImageView"
-                    android:layout_width="190dp"
-                    android:layout_height="190dp"
-                    android:layout_marginTop="8dp"
-                    android:src="@color/black"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/roundedImageView" />
-
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/floatingActionButton2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:contentDescription="Change Profile Photo"
-                    android:src="@drawable/ic_camera"
-                    app:layout_constraintBottom_toBottomOf="@+id/userPhotoID"
-                    app:layout_constraintEnd_toEndOf="@+id/userPhotoID"
-                    app:layout_constraintHorizontal_bias="1.0"
-                    app:layout_constraintStart_toStartOf="@+id/userPhotoID"
-                    app:layout_constraintTop_toTopOf="@+id/userPhotoID"
-                    app:layout_constraintVertical_bias="1.0"
-                    app:maxImageSize="33sp" />
-
                 <TextView
                     android:id="@+id/textView2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="32dp"
                     android:layout_marginBottom="16dp"
                     android:text="Name:"
                     android:textColor="@color/black"
@@ -86,7 +57,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintHorizontal_bias="0.05"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/userPhotoID" />
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/nameID"
@@ -179,35 +150,38 @@
                     android:id="@+id/resetPassBtn"
                     android:layout_width="300dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
                     android:padding="10dp"
                     android:text="Reset Password"
                     android:textSize="17sp"
-                    app:layout_constraintBottom_toTopOf="@+id/editAccBtn"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/dateUpdatedID" />
 
                 <Button
                     android:id="@+id/editAccBtn"
                     android:layout_width="300dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:padding="10dp"
                     android:text="Edit Account"
                     android:textSize="17sp"
-                    app:layout_constraintBottom_toTopOf="@+id/logOutBtn"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/resetPassBtn" />
 
                 <Button
                     android:id="@+id/logOutBtn"
                     android:layout_width="300dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="15dp"
                     android:padding="10dp"
                     android:text="Log Out"
                     android:textSize="17sp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/editAccBtn" />
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>
