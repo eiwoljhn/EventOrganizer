@@ -134,6 +134,19 @@ public class MainActivity extends AppCompatActivity {
                 // Retrieve userRole from shared preferences after session creation
                 userRole = sessionManager.getUserRole();
 
+                if(userRole != null && userRole.equals("Admin")){
+                    Toast.makeText(MainActivity.this, "Hi Admin, please refer to the web app.", Toast.LENGTH_LONG).show();
+                    sessionManager.logout();
+                    fAuth.signOut();
+
+                    loginBar.setVisibility(View.INVISIBLE);
+
+                    emailTxt.setText("");
+                    passwordTxt.setText("");
+
+                    return;
+                }
+
                 Intent intent;
                 if (userRole != null && userRole.equals("Participant")) {
                     intent = new Intent(MainActivity.this, AttendeeLandingPage.class);

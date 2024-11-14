@@ -37,23 +37,27 @@
 
     <EditText
         android:id="@+id/emailID"
-        android:layout_width="300dp"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
         android:layout_marginTop="50dp"
+        android:layout_marginEnd="32dp"
+        android:background="@drawable/input_custom"
         android:ems="10"
         android:hint="Email"
         android:inputType="text"
         android:padding="15dp"
         android:textColor="@color/black"
         android:textSize="20dp"
+        android:drawableStart="@drawable/input_email_vector"
+        android:drawablePadding="8dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.504"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/welcomeID" />
 
     <EditText
         android:id="@+id/passwordID"
-        android:layout_width="300dp"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:ems="10"
@@ -62,8 +66,10 @@
         android:padding="15dp"
         android:textColor="@color/black"
         android:textSize="20dp"
+        android:background="@drawable/input_custom"
+        android:drawableStart="@drawable/input_lock_vector"
+        android:drawablePadding="8dp"
         app:layout_constraintEnd_toEndOf="@+id/emailID"
-        app:layout_constraintHorizontal_bias="0.433"
         app:layout_constraintStart_toStartOf="@+id/emailID"
         app:layout_constraintTop_toBottomOf="@+id/emailID" />
 
