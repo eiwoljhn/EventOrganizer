@@ -98,6 +98,8 @@
                     android:inputType="textMultiLine"
                     android:minLines="3"
                     android:padding="15dp"
+                    android:focusable="false"
+                    android:clickable="true"
                     android:drawableStart="@drawable/input_venue_vector"
                     android:drawablePadding="8dp"
                     android:background="@drawable/input_custom"

@@ -200,7 +200,9 @@ public class OrganizerEventDetailsFragment extends Fragment {
     }
 
     public void editEvent(){
-        Toast.makeText(getContext(), eventName, Toast.LENGTH_SHORT).show();
+        if (getActivity() instanceof OrganizerLandingPage) {
+            ((OrganizerLandingPage) getActivity()).editEvents();
+        }
     }
 
     public void deleteEvent(){

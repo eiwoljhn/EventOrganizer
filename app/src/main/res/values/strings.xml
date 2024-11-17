@@ -2,4 +2,6 @@
     <string name="app_name">EventOrganizer</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <string name="my_api_key">AIzaSyCDZovXvdSIybhUr3ohaZ5cIykOFlxSqYw</string>
 </resources>

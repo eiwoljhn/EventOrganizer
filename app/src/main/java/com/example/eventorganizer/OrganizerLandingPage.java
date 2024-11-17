@@ -80,6 +80,8 @@ public class OrganizerLandingPage extends AppCompatActivity {
             eventManager.clearEventID();
 
             replaceFragment(new OrganizerEventsFragment());
+        } else if (currentFragment instanceof OrganizerEditEventFragment) {
+            replaceFragment(new OrganizerEventDetailsFragment());
         } else {
             // Check if back was pressed twice within 2 seconds
             if (backPressedTime + 2000 > System.currentTimeMillis()) {
@@ -105,7 +107,11 @@ public class OrganizerLandingPage extends AppCompatActivity {
         replaceFragment(new OrganizerEventsFragment());
     }
 
-    public void eventClick(){
+    public void eventDetails(){
         replaceFragment(new OrganizerEventDetailsFragment());
+    }
+
+    public void editEvents(){
+        replaceFragment(new OrganizerEditEventFragment());
     }
 }
