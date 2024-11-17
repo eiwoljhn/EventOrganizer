@@ -206,7 +206,41 @@ public class OrganizerEventDetailsFragment extends Fragment {
     }
 
     public void deleteEvent(){
-        return;
+        fStore.collection("attendance")
+                .whereEqualTo("eventID", eventID)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    if (!querySnapshot.isEmpty()) {
+                        for (DocumentSnapshot document : querySnapshot.getDocuments()) {
+                            String docID = document.getId();
+                            fStore.collection("attendance").document(docID)
+                                    .delete()
+                                    .addOnFailureListener(e -> {
+                                        Toast.makeText(getContext(), "Error deleting attendance record: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                    });
+                        }
+                    }
+
+                    // Step 2: Delete the event after all attendance records are deleted
+                    fStore.collection("events").document(eventID)
+                            .delete()
+                            .addOnSuccessListener(aVoid -> {
+                                Toast.makeText(getContext(), "Event deleted successfully", Toast.LENGTH_SHORT).show();
+
+                                EventManager eventManager = new EventManager(getContext());
+                                eventManager.clearEventID();
+
+                                if (getActivity() instanceof OrganizerLandingPage) {
+                                    ((OrganizerLandingPage) getActivity()).deleteEventResult();
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(getContext(), "Error deleting event: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to retrieve attendance records: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     public void attendanceScan(){

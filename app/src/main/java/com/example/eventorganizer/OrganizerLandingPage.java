@@ -114,4 +114,8 @@ public class OrganizerLandingPage extends AppCompatActivity {
     public void editEvents(){
         replaceFragment(new OrganizerEditEventFragment());
     }
+
+    public void deleteEventResult(){
+        replaceFragment(new OrganizerEventsFragment());
+    }
 }
