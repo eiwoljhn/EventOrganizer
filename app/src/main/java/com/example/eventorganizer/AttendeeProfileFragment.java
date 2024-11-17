@@ -12,9 +12,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -24,8 +31,8 @@ import com.google.firebase.auth.FirebaseAuth;
 public class AttendeeProfileFragment extends Fragment {
 
     TextView nameTxt, emailTxt, dateCreatedTxt, dateUpdatedTxt;
+    Button logOutBtn, editAccBtn;
     String name, email, dateCreated, dateUpdated;
-    Button logOutBtn;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -71,23 +78,21 @@ public class AttendeeProfileFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_attendee_profile, container, false);
-        Context context = getActivity();
 
         nameTxt = view.findViewById(R.id.nameID);
         emailTxt = view.findViewById(R.id.emailID);
         dateCreatedTxt = view.findViewById(R.id.dateCreatedID);
         dateUpdatedTxt = view.findViewById(R.id.dateUpdatedID);
 
-        SessionManager sessionManager = new SessionManager(context);
-        name = sessionManager.getUserName();
-        email = sessionManager.getUserEmail();
-        dateCreated = sessionManager.getAccCreated();
-        dateUpdated = sessionManager.getAccUpdated();
+        setAccDetails();
 
-        nameTxt.setText(name);
-        emailTxt.setText(email);
-        dateCreatedTxt.setText(dateCreated);
-        dateUpdatedTxt.setText(dateUpdated);
+        editAccBtn = view.findViewById(R.id.editAccBtn);
+        editAccBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showChangeNameDialog();
+            }
+        });
 
         logOutBtn = view.findViewById(R.id.logOutBtn);
         logOutBtn.setOnClickListener(new View.OnClickListener() {
@@ -99,7 +104,69 @@ public class AttendeeProfileFragment extends Fragment {
 
         // Inflate the layout for this fragment
         return view;
+    }
 
+    private void setAccDetails(){
+        SessionManager sessionManager = new SessionManager(getContext());
+        name = sessionManager.getUserName();
+        email = sessionManager.getUserEmail();
+        dateCreated = sessionManager.getAccCreated();
+        dateUpdated = sessionManager.getAccUpdated();
+
+        nameTxt.setText(name);
+        emailTxt.setText(email);
+        dateCreatedTxt.setText(dateCreated);
+        dateUpdatedTxt.setText(dateUpdated);
+    }
+
+    private void showChangeNameDialog() {
+        // Create an AlertDialog Builder
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        builder.setTitle("Change Account Name");
+
+        // Inflate the custom layout for the dialog
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_change_name, null);
+        builder.setView(dialogView);
+
+        // Initialize the EditText and buttons from the custom layout
+        EditText newNameEditText = dialogView.findViewById(R.id.newNameEditText);
+
+        // Set the dialog buttons
+        builder.setPositiveButton("Save", (dialog, which) -> {
+            String newName = newNameEditText.getText().toString().trim();
+            if (!newName.isEmpty()) {
+                SessionManager sessionManager = new SessionManager(getContext());
+                String userID = sessionManager.getUserID();
+
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                String currentDate = sdf.format(new Date());
+
+                FirebaseFirestore.getInstance().collection("users").document(userID)
+                        .update("userName", newName,
+                                "dateUpdated", currentDate)
+                        .addOnSuccessListener(unused -> {
+                            sessionManager.setUserName(newName);
+                            sessionManager.setAccUpdated(currentDate);
+
+                            nameTxt.setText(newName);
+                            dateUpdatedTxt.setText(currentDate);
+
+                            Toast.makeText(getContext(), "Name updated successfully", Toast.LENGTH_SHORT).show();
+                        })
+                        .addOnFailureListener(e -> {
+                            Toast.makeText(getContext(), "Failed to update name: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
+            } else {
+                Toast.makeText(getContext(), "Name cannot be empty", Toast.LENGTH_SHORT).show();
+            }
+
+
+        });
+
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss());
+
+        // Show the dialog
+        builder.create().show();
     }
 
     private void logOutConfirmation(){

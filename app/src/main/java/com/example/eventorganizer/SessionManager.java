@@ -70,6 +70,12 @@ public class SessionManager {
         return sharedPreferences.getString(KEY_USER_ID, null);
     }
 
+    public void setUserName(String userName) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_USER_NAME, userName);
+        editor.apply();
+    }
+
     public String getUserName() {
         return sharedPreferences.getString(KEY_USER_NAME, null);
     }
@@ -88,6 +94,12 @@ public class SessionManager {
 
     public String getAccUpdated() {
         return sharedPreferences.getString(KEY_ACC_UPDATED, null);
+    }
+
+    public void setAccUpdated(String accUpdated) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_ACC_UPDATED, accUpdated);
+        editor.apply();
     }
 
     public String getAccDeleted() {
