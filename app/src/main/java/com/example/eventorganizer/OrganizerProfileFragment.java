@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
@@ -31,7 +32,7 @@ import java.util.Locale;
 public class OrganizerProfileFragment extends Fragment {
 
     TextView nameTxt, emailTxt, dateCreatedTxt, dateUpdatedTxt;
-    Button logOutBtn, editAccBtn;
+    Button logOutBtn, editAccBtn, deleteAccBtn;
     String name, email, dateCreated, dateUpdated;
 
     // TODO: Rename parameter arguments, choose names that match
@@ -91,6 +92,14 @@ public class OrganizerProfileFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 showChangeNameDialog();
+            }
+        });
+
+        deleteAccBtn = view.findViewById(R.id.deleteAccBtn);
+        deleteAccBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                deleteAccConfirmation();
             }
         });
 
@@ -197,5 +206,72 @@ public class OrganizerProfileFragment extends Fragment {
         FirebaseAuth.getInstance().signOut();
         Intent intent = new Intent(getActivity(), MainActivity.class);
         startActivity(intent);
+    }
+
+    private void deleteAccConfirmation(){
+        // Create an AlertDialog to confirm log out
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Delete Account")
+                .setMessage("Are you sure you want to delete your account?")
+                .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        deleteUserAccount();
+                    }
+                })
+                .setNegativeButton("No", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                    }
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void deleteUserAccount() {
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        FirebaseUser user = auth.getCurrentUser();
+
+        if (user != null) {
+            // Get the user ID
+            SessionManager sessionManager = new SessionManager(getContext());
+            String userID = sessionManager.getUserID();
+
+            // Get the current date to set in Firestore
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+            String currentDate = sdf.format(new Date());
+
+            // Update Firestore document first
+            FirebaseFirestore.getInstance().collection("users").document(userID)
+                    .update("dateUpdated", currentDate, "dateDeleted", currentDate)
+                    .addOnCompleteListener(updateTask -> {
+                        if (updateTask.isSuccessful()) {
+                            // If Firestore update is successful, delete the user account
+                            user.delete()
+                                    .addOnCompleteListener(deleteTask -> {
+                                        if (deleteTask.isSuccessful()) {
+                                            // Notify the user that the account has been deleted
+                                            Toast.makeText(getContext(), "User account deleted successfully", Toast.LENGTH_SHORT).show();
+
+                                            // Log out the user and redirect to the login screen
+                                            sessionManager.logout();
+                                            Intent intent = new Intent(getContext(), MainActivity.class);
+                                            startActivity(intent);
+                                            getActivity().finish();
+                                        } else {
+                                            // Handle account deletion failure
+                                            Toast.makeText(getContext(), "Failed to delete account: " + deleteTask.getException(), Toast.LENGTH_SHORT).show();
+                                        }
+                                    });
+                        } else {
+                            // Handle Firestore update failure
+                            Toast.makeText(getContext(), "Failed to update Firestore: " + updateTask.getException(), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+
+        } else {
+            Toast.makeText(getContext(), "No user is currently signed in.", Toast.LENGTH_SHORT).show();
+        }
     }
 }
