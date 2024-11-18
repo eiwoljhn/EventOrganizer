@@ -103,7 +103,7 @@ public class AttendeeHomeFragment extends Fragment {
                     for (DocumentSnapshot document : queryDocumentSnapshots) {
                         events.add(document);
                     }
-                    adapter = new AttendeeShowEventsAdapter(events);
+                    adapter = new AttendeeShowEventsAdapter(events, getContext());
                     attendeeEventsRecView.setAdapter(adapter);
                 })
                 .addOnFailureListener(e -> {
