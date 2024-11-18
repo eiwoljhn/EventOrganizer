@@ -1,5 +1,6 @@
 package com.example.eventorganizer;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +14,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
+
+import android.app.Dialog;
+import android.widget.Button;
+import android.widget.EditText;
+
 
 import java.util.List;
 
@@ -57,6 +63,43 @@ public class AttendeeEventsAdapter extends RecyclerView.Adapter<AttendeeEventsAd
                         holder.eventVenue.setText(eventVenue);
                         holder.eventDate.setText(eventDate);
                         holder.eventTime.setText(eventTime);
+
+                        // Set click listener for showing details in a dialog
+                        holder.itemView.setOnClickListener(view -> {
+                            // Create and show the custom dialog
+                            View dialogView = LayoutInflater.from(context).inflate(R.layout.attendee_show_event_details, null);
+
+                            // Initialize dialog views
+                            EditText eventNameEditText = dialogView.findViewById(R.id.eventDetailsNameID);
+                            EditText eventDescriptionEditText = dialogView.findViewById(R.id.eventDetailsDescriptionID);
+                            EditText eventVenueEditText = dialogView.findViewById(R.id.eventDetailsVenueID);
+                            EditText eventDateEditText = dialogView.findViewById(R.id.eventDetailsDateID);
+                            EditText eventTimeEditText = dialogView.findViewById(R.id.eventDetailsTimeID);
+                            Button closeButton = dialogView.findViewById(R.id.closeButtonID);
+
+                            // Set data in the dialog views
+                            eventNameEditText.setText(eventName);
+                            eventDescriptionEditText.setText(eventDescription);
+                            eventVenueEditText.setText(eventVenue);
+                            eventDateEditText.setText(eventDate);
+                            eventTimeEditText.setText(eventTime);
+
+                            // Disable editing in the EditText fields
+                            eventNameEditText.setFocusable(false);
+                            eventDescriptionEditText.setFocusable(false);
+                            eventVenueEditText.setFocusable(false);
+                            eventDateEditText.setFocusable(false);
+                            eventTimeEditText.setFocusable(false);
+
+                            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+                            builder.setView(dialogView)
+                                    .setCancelable(false);
+                            AlertDialog dialog = builder.create();
+                            dialog.show();
+
+                            // Close button listener
+                            closeButton.setOnClickListener(v -> dialog.dismiss());
+                        });
                     }
                 });
     }
