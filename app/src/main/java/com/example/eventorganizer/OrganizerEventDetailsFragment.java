@@ -15,6 +15,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.journeyapps.barcodescanner.ScanContract;
@@ -35,7 +36,8 @@ public class OrganizerEventDetailsFragment extends Fragment {
     TextView eventNameDetailsTxt, eventDescriptionDetailsTxt, eventVenueDetailsTxt,
             eventDateDetailsTxt, eventTimeDetailsTxt, eventidDetailsTxt, totalAttEvDetTxt;
     String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
-    Button editEventBtn, deleteEventBtn, eventAttScanBtn;
+    Button editEventBtn, deleteEventBtn, showAttendaceBtn;
+    FloatingActionButton eventAttScanBtn;
     FirebaseFirestore fStore;
     RecyclerView attendeesRecyclerView;
     OrganizerShowAttendeesAdapter attendeesAdapter;
@@ -110,8 +112,6 @@ public class OrganizerEventDetailsFragment extends Fragment {
         attendeesAdapter = new OrganizerShowAttendeesAdapter(organizerEventAttendeeList);
         attendeesRecyclerView.setAdapter(attendeesAdapter);
 
-        fetchAttendees();
-
         editEventBtn = view.findViewById(R.id.editEventBtn);
         editEventBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -125,6 +125,14 @@ public class OrganizerEventDetailsFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 deleteEvent();
+            }
+        });
+
+        showAttendaceBtn = view.findViewById(R.id.showAttendanceBtn);
+        showAttendaceBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                fetchAttendees();
             }
         });
 
@@ -169,6 +177,11 @@ public class OrganizerEventDetailsFragment extends Fragment {
     }
 
     private void fetchAttendees() {
+        // Clear the current list and reset the count before fetching new attendees
+        organizerEventAttendeeList.clear();
+        attendeesAdapter.notifyDataSetChanged(); // Notifies the adapter that the dataset has changed
+        totalAttEvDetTxt.setText("0"); // Reset the total attendance count to 0
+
         fStore.collection("attendance")
                 .whereEqualTo("eventID", eventID)
                 .get()
@@ -320,7 +333,6 @@ public class OrganizerEventDetailsFragment extends Fragment {
                                             .setCancelable(false)
                                             .show();
 
-                                    fetchAttendees();
                                 })
                                 .addOnFailureListener(e -> {
                                     new AlertDialog.Builder(getContext())
