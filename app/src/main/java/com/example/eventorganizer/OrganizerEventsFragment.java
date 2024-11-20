@@ -9,7 +9,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -29,6 +31,7 @@ public class OrganizerEventsFragment extends Fragment {
     private OrganizerShowEventsAdapter adapter;
     private List<OrganizerShowEvents> organizerShowEventsList;
     private FirebaseFirestore db;
+    FloatingActionButton addEventFloatingBtn;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -90,6 +93,15 @@ public class OrganizerEventsFragment extends Fragment {
         // Fetch events from Firestore
         fetchEventsFromFirestore();
 
+        addEventFloatingBtn = view.findViewById(R.id.addEventFloatingBtn);
+        addEventFloatingBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (getActivity() instanceof OrganizerLandingPage) {
+                    ((OrganizerLandingPage) getActivity()).addEvent();
+                }
+            }
+        });
 
         // Inflate the layout for this fragment
         return view;

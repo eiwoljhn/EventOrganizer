@@ -104,6 +104,7 @@ public class OrganizerAddEventFragment extends Fragment {
             }
         });
 
+        addEventBtn = view.findViewById(R.id.addEventBtn);
         addEventBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -111,8 +112,6 @@ public class OrganizerAddEventFragment extends Fragment {
             }
         });
 
-
-        addEventBtn = view.findViewById(R.id.addEventBtn);
 
         // Inflate the layout for this fragment
         return view;

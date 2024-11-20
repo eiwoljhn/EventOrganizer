@@ -99,7 +99,8 @@ public class OrganizerLandingPage extends AppCompatActivity {
         }
     }
 
-    public void addEvent(View view) {
+    public void addEvent() {
+//        Toast.makeText(this , "asdfasdfas", Toast.LENGTH_SHORT).show();
         replaceFragment(new OrganizerAddEventFragment());
     }
 
