@@ -81,18 +81,14 @@ public class OrganizerAddEventFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_organizer_add_event, container, false);
+        fStore = FirebaseFirestore.getInstance();
 
         eventNameTxt = view.findViewById(R.id.eventNameID);
         eventDescriptionTxt = view.findViewById(R.id.eventDescriptionID);
         eventVenueTxt = view.findViewById(R.id.eventVenueID);
         eventDateTxt = view.findViewById(R.id.eventDateID);
         eventTimeTxt = view.findViewById(R.id.eventTimeID);
-
         addEventProgressBar = view.findViewById(R.id.addEventProgressBar);
-
-        addEventBtn = view.findViewById(R.id.addEventBtn);
-        
-        fStore = FirebaseFirestore.getInstance();
 
         eventDateTxt.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -115,6 +111,8 @@ public class OrganizerAddEventFragment extends Fragment {
             }
         });
 
+
+        addEventBtn = view.findViewById(R.id.addEventBtn);
 
         // Inflate the layout for this fragment
         return view;
