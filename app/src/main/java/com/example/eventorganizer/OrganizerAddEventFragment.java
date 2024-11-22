@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -20,6 +21,8 @@ import android.widget.TimePicker;
 import android.widget.Toast;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -31,6 +34,8 @@ import java.util.Map;
  * create an instance of this fragment.
  */
 public class OrganizerAddEventFragment extends Fragment {
+
+    private static final int MAP_ACTIVITY_REQUEST_CODE = 1;
 
     EditText eventNameTxt, eventDescriptionTxt, eventVenueTxt, eventDateTxt, eventTimeTxt;
     Button addEventBtn;
@@ -90,6 +95,13 @@ public class OrganizerAddEventFragment extends Fragment {
         eventTimeTxt = view.findViewById(R.id.eventTimeID);
         addEventProgressBar = view.findViewById(R.id.addEventProgressBar);
 
+        eventVenueTxt.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                openMapActivity();
+            }
+        });
+
         eventDateTxt.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -114,6 +126,22 @@ public class OrganizerAddEventFragment extends Fragment {
 
         // Inflate the layout for this fragment
         return view;
+    }
+
+    private void openMapActivity() {
+        Intent mapIntent = new Intent(getActivity(), MapActivity.class);
+        startActivityForResult(mapIntent, MAP_ACTIVITY_REQUEST_CODE);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == MAP_ACTIVITY_REQUEST_CODE && resultCode == getActivity().RESULT_OK) {
+            if (data != null) {
+                String selectedAddress = data.getStringExtra("selectedAddress");
+                eventVenueTxt.setText(selectedAddress);
+            }
+        }
     }
 
     public void datePicker(){

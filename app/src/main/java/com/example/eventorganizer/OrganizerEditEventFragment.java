@@ -2,8 +2,10 @@ package com.example.eventorganizer;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import android.text.TextUtils;
@@ -30,6 +32,8 @@ import java.util.Map;
  * create an instance of this fragment.
  */
 public class OrganizerEditEventFragment extends Fragment {
+
+    private static final int MAP_ACTIVITY_REQUEST_CODE = 1;
 
     EditText eventNameTxt, eventDescriptionTxt, eventVenueTxt, eventDateTxt, eventTimeTxt;
     String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
@@ -95,6 +99,13 @@ public class OrganizerEditEventFragment extends Fragment {
 
         setEventDetails();
 
+        eventVenueTxt.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                openMapActivity();
+            }
+        });
+
         eventDateTxt.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -147,6 +158,22 @@ public class OrganizerEditEventFragment extends Fragment {
                         Toast.makeText(getContext(), "Failed to get document: " + task.getException(), Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    private void openMapActivity() {
+        Intent mapIntent = new Intent(getActivity(), MapActivity.class);
+        startActivityForResult(mapIntent, MAP_ACTIVITY_REQUEST_CODE);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == MAP_ACTIVITY_REQUEST_CODE && resultCode == getActivity().RESULT_OK) {
+            if (data != null) {
+                String selectedAddress = data.getStringExtra("selectedAddress");
+                eventVenueTxt.setText(selectedAddress);
+            }
+        }
     }
 
     public void datePicker(){
