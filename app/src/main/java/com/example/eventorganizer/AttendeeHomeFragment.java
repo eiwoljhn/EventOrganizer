@@ -97,6 +97,7 @@ public class AttendeeHomeFragment extends Fragment {
 
     private void loadEvents() {
         firestore.collection("events")
+                .whereEqualTo("status", "Active")
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     List<DocumentSnapshot> events = new ArrayList<>();
