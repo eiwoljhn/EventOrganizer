@@ -34,8 +34,9 @@ import java.util.Map;
 public class OrganizerEventDetailsFragment extends Fragment {
 
     TextView eventNameDetailsTxt, eventDescriptionDetailsTxt, eventVenueDetailsTxt,
-            eventDateDetailsTxt, eventTimeDetailsTxt, eventidDetailsTxt, totalAttEvDetTxt;
-    String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
+            eventDateDetailsTxt, eventTimeDetailsTxt, eventidDetailsTxt, totalAttEvDetTxt,
+            eventStatusID;
+    String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID, status;
     Button editEventBtn, deleteEventBtn, showAttendaceBtn;
     FloatingActionButton eventAttScanBtn;
     FirebaseFirestore fStore;
@@ -99,6 +100,7 @@ public class OrganizerEventDetailsFragment extends Fragment {
         eventDateDetailsTxt = view.findViewById(R.id.eventDateDetailsID);
         eventTimeDetailsTxt = view.findViewById(R.id.eventTimeDetailsID);
         eventidDetailsTxt = view.findViewById(R.id.eventIdDetailsID);
+        eventStatusID = view.findViewById(R.id.eventStatusID);
 
         totalAttEvDetTxt = view.findViewById(R.id.totalAttendeesEvDetID);
 
@@ -161,12 +163,14 @@ public class OrganizerEventDetailsFragment extends Fragment {
                             eventVenue = document.getString("eventVenue");
                             eventDate = document.getString("eventDate");
                             eventTime = document.getString("eventTime");
+                            status = document.getString("status");
 
                             eventNameDetailsTxt.setText(eventName);
                             eventDescriptionDetailsTxt.setText(eventDescription);
                             eventVenueDetailsTxt.setText(eventVenue);
                             eventDateDetailsTxt.setText(eventDate);
                             eventTimeDetailsTxt.setText(eventTime);
+                            eventStatusID.setText("Status: " + status);
                         } else {
                             Toast.makeText(getContext(), "No such document with ID: " + eventID, Toast.LENGTH_SHORT).show();
                         }

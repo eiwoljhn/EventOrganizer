@@ -17,6 +17,8 @@ import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.TimePicker;
 import android.widget.Toast;
 
@@ -39,6 +41,8 @@ public class OrganizerAddEventFragment extends Fragment {
 
     EditText eventNameTxt, eventDescriptionTxt, eventVenueTxt, eventDateTxt, eventTimeTxt;
     Button addEventBtn;
+    Switch statusID;
+    TextView statusTextID;
     ProgressBar addEventProgressBar;
     FirebaseFirestore fStore;
 
@@ -93,6 +97,8 @@ public class OrganizerAddEventFragment extends Fragment {
         eventVenueTxt = view.findViewById(R.id.eventVenueID);
         eventDateTxt = view.findViewById(R.id.eventDateID);
         eventTimeTxt = view.findViewById(R.id.eventTimeID);
+        statusID = view.findViewById(R.id.statusID);
+        statusTextID = view.findViewById(R.id.statusTextID);
         addEventProgressBar = view.findViewById(R.id.addEventProgressBar);
 
         eventVenueTxt.setOnClickListener(new View.OnClickListener() {
@@ -113,6 +119,15 @@ public class OrganizerAddEventFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 timePicker();
+            }
+        });
+
+        statusID.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            // Update the TextView based on the Switch state
+            if (isChecked) {
+                statusTextID.setText("Active");
+            } else {
+                statusTextID.setText("Inactive");
             }
         });
 
@@ -183,13 +198,14 @@ public class OrganizerAddEventFragment extends Fragment {
     }
 
     public void addEvent(){
-        String eventName, eventDescription, eventVenue, eventDate, eventTime, organizerID;
+        String eventName, eventDescription, eventVenue, eventDate, eventTime, organizerID, status;
 
         eventName = eventNameTxt.getText().toString().trim();
         eventDescription = eventDescriptionTxt.getText().toString().trim();
         eventVenue = eventVenueTxt.getText().toString().trim();
         eventDate = eventDateTxt.getText().toString().trim();
         eventTime = eventTimeTxt.getText().toString().trim();
+        status = statusTextID.getText().toString().trim();
 
         if(TextUtils.isEmpty(eventName)){
             eventNameTxt.setError("Please provide an Event Name.");
@@ -229,6 +245,7 @@ public class OrganizerAddEventFragment extends Fragment {
         event.put("eventVenue", eventVenue);
         event.put("eventDate", eventDate);
         event.put("eventTime", eventTime);
+        event.put("status", status);
 
         // Add a new document with a generated ID
         fStore.collection("events").add(event)

@@ -16,6 +16,8 @@ import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.TimePicker;
 import android.widget.Toast;
 
@@ -37,6 +39,8 @@ public class OrganizerEditEventFragment extends Fragment {
 
     EditText eventNameTxt, eventDescriptionTxt, eventVenueTxt, eventDateTxt, eventTimeTxt;
     String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
+    Switch statusID;
+    TextView statusTextID;
     Button editEventBtn;
     ProgressBar editEventProgressBar;
     FirebaseFirestore fStore;
@@ -95,6 +99,8 @@ public class OrganizerEditEventFragment extends Fragment {
         eventVenueTxt = view.findViewById(R.id.eventVenueID);
         eventDateTxt = view.findViewById(R.id.eventDateID);
         eventTimeTxt = view.findViewById(R.id.eventTimeID);
+        statusID = view.findViewById(R.id.statusID);
+        statusTextID = view.findViewById(R.id.statusTextID);
         editEventProgressBar = view.findViewById(R.id.editEventProgressBar);
 
         setEventDetails();
@@ -117,6 +123,15 @@ public class OrganizerEditEventFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 timePicker();
+            }
+        });
+
+        statusID.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            // Update the TextView based on the Switch state
+            if (isChecked) {
+                statusTextID.setText("Active");
+            } else {
+                statusTextID.setText("Inactive");
             }
         });
 
