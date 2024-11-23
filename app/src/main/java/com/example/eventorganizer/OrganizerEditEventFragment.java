@@ -38,7 +38,7 @@ public class OrganizerEditEventFragment extends Fragment {
     private static final int MAP_ACTIVITY_REQUEST_CODE = 1;
 
     EditText eventNameTxt, eventDescriptionTxt, eventVenueTxt, eventDateTxt, eventTimeTxt;
-    String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID;
+    String eventName, eventDescription, eventVenue, eventDate, eventTime, eventID, status;
     Switch statusID;
     TextView statusTextID;
     Button editEventBtn;
@@ -160,12 +160,20 @@ public class OrganizerEditEventFragment extends Fragment {
                             eventVenue = document.getString("eventVenue");
                             eventDate = document.getString("eventDate");
                             eventTime = document.getString("eventTime");
+                            status = document.getString("status");
 
                             eventNameTxt.setText(eventName);
                             eventDescriptionTxt.setText(eventDescription);
                             eventVenueTxt.setText(eventVenue);
                             eventDateTxt.setText(eventDate);
                             eventTimeTxt.setText(eventTime);
+                            statusTextID.setText(status);
+
+                            if(status.equals("Active")){
+                                statusID.setChecked(true);
+                            } else {
+                                statusID.setChecked(false);
+                            }
                         } else {
                             Toast.makeText(getContext(), "No such document with ID: " + eventID, Toast.LENGTH_SHORT).show();
                         }
@@ -237,6 +245,7 @@ public class OrganizerEditEventFragment extends Fragment {
         eventVenue = eventVenueTxt.getText().toString().trim();
         eventDate = eventDateTxt.getText().toString().trim();
         eventTime = eventTimeTxt.getText().toString().trim();
+        status = statusTextID.getText().toString().trim();
 
         if(TextUtils.isEmpty(eventName)){
             eventNameTxt.setError("Please provide an Event Name.");
@@ -273,6 +282,7 @@ public class OrganizerEditEventFragment extends Fragment {
         updatedEvent.put("eventVenue", eventVenue);
         updatedEvent.put("eventDate", eventDate);
         updatedEvent.put("eventTime", eventTime);
+        updatedEvent.put("status", status);
 
         // Update the document in Firestore
         fStore.collection("events").document(eventID)
